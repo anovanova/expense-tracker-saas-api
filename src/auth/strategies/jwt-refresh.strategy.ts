@@ -24,11 +24,11 @@ export class JwtRefreshStrategy extends PassportStrategy(
     const refreshToken = req.get('Authorization').replace('Bearer', '').trim();
 
     // 2. Stateful Check: Query the database to ensure the token exists and isn't revoked
-    const tokenInDb = await this.prisma.refreshToken.findUnique({
-      where: { token: refreshToken },
+    const user = await this.prisma.user.findUnique({
+      where: { id: req.userId },
     });
 
-    if (!tokenInDb || tokenInDb.isRevoked) {
+    if (!user?.refresh_token) {
       throw new ForbiddenException(
         'Access Denied: Token is invalid or has been revoked',
       );
