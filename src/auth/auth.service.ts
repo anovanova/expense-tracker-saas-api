@@ -48,33 +48,30 @@ export class AuthService {
 
   // 2. Validate user for Login
   async login(body: any) {
-    /*const { email, password } = body;
+    const { email, password } = body;
 
-    const { data: user, error } = await this.supabaseService.client
-      .from('users')
-      .select('*')
-      .eq('email', email)
-      .single();
+    const user = await this.prisma.user.findUnique({
+      where: { email: email },
+    });
 
-    if (error || !user) {
+    if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.generateTokens(user.id, user.email);*/
+    return this.generateTokens(user.id, user.email);
   }
 
   // 3. Refresh the Access Token using a valid Refresh Token
   async refreshTokens(userId: string, refreshToken: string) {
-    /*const { data: user } = await this.supabaseService.client
-      .from('users')
-      .select('*')
-      .eq('id', userId)
-      .single();
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
 
     if (!user || !user.refresh_token) {
       throw new UnauthorizedException('Access Denied');
@@ -82,16 +79,17 @@ export class AuthService {
 
     // Verify the incoming refresh token against the hashed token in DB
     const tokenMatches = await bcrypt.compare(refreshToken, user.refresh_token);
+
     if (!tokenMatches) {
       throw new UnauthorizedException('Invalid Refresh Token');
     }
 
-    return this.generateTokens(user.id, user.email);*/
+    return this.generateTokens(user.id, user.email);
   }
 
   // Helper: Generate pairs and save the hashed refresh token to Supabase
   private async generateTokens(userId: string, email: string) {
-    /*const payload = { sub: userId, email };
+    const payload = { sub: userId, email };
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, { expiresIn: '15m' }),
@@ -99,15 +97,19 @@ export class AuthService {
     ]);
 
     // Hash the refresh token before saving it to the database
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 10);
-    await this.supabaseService.client
-      .from('users')
-      .update({ refresh_token: hashedRefreshToken })
-      .eq('id', userId);
+    const hashedRefreshToken = await bcrypt.hash(
+      refreshToken,
+      process.env.SALT!,
+    );
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { refresh_token: hashedRefreshToken },
+    });
 
     return {
       access_token: accessToken,
       refresh_token: refreshToken,
-    };*/
+    };
   }
 }
