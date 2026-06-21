@@ -1,7 +1,8 @@
 // auth.controller.ts
 import { Controller, Post, Body, UseGuards, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { AuthGuard } from '@nestjs/passport';
+import { JwtRefreshGuard } from './guards/jwt-refresh.guard';
+import { JwtAccessGuard } from './guards/jwt-access.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -18,6 +19,7 @@ export class AuthController {
   }
 
   @Post('refresh')
+  @UseGuards(JwtRefreshGuard)
   async refresh(@Body() body: any) {
     // Expects { userId: "...", refresh_token: "..." } in the body
     // (Or read it from an HttpOnly cookie if you go that route)
@@ -25,7 +27,7 @@ export class AuthController {
   }
 
   // Example of a protected logout endpoint to clear the token from the DB
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(JwtAccessGuard)
   @Post('logout')
   logout(@Req() req: any) {
     // Clear token logic here (set refresh_token to null in Supabase)
