@@ -8,12 +8,14 @@ import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
 import { User, Prisma } from 'generated/prisma/client';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private configService: ConfigService,
   ) {}
 
   async user(
@@ -35,10 +37,9 @@ export class AuthService {
     if (existing) {
       throw new ConflictException('Email already in use');
     }
-
     const passwordHash = await bcrypt.hash(
       password,
-      parseInt(process.env.SALT!),
+      parseInt(this.configService.get<string>('JWT_REFRESH_SECRET')!),
     );
 
     return this.prisma.user.create({
@@ -99,7 +100,7 @@ export class AuthService {
     // Hash the refresh token before saving it to the database
     const hashedRefreshToken = await bcrypt.hash(
       refreshToken,
-      process.env.SALT!,
+      parseInt(this.configService.get<string>('JWT_REFRESH_SECRET')!),
     );
 
     await this.prisma.user.update({

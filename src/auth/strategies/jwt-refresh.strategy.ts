@@ -4,28 +4,33 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class JwtRefreshStrategy extends PassportStrategy(
   Strategy,
   'jwt-refresh',
 ) {
-  constructor(private prisma: PrismaService) {
+  constructor(
+    private prisma: PrismaService,
+    configService: ConfigService,
+  ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_REFRESH_SECRET || 'refresh-secret-key',
+      secretOrKey:
+        configService.get<string>('JWT_REFRESH_SECRET') || 'refresh-secret-key',
       passReqToCallback: true, // Crucial: Allows us to inspect the raw token string
     });
   }
 
   async validate(req: Request, payload: any) {
     // 1. Extract the raw string token from authorization headers
-    const refreshToken = req.get('Authorization').replace('Bearer', '').trim();
+    const refreshToken = req.get('Authorization')!.replace('Bearer', '').trim();
 
     // 2. Stateful Check: Query the database to ensure the token exists and isn't revoked
     const user = await this.prisma.user.findUnique({
-      where: { id: req.userId },
+      where: { id: payload.sub },
     });
 
     if (!user?.refresh_token) {
