@@ -39,7 +39,7 @@ export class AuthService {
     }
     const passwordHash = await bcrypt.hash(
       password,
-      parseInt(this.configService.get<string>('JWT_REFRESH_SECRET')!),
+      parseInt(this.configService.get<string>('SALT')!),
     );
 
     return this.prisma.user.create({
@@ -93,14 +93,20 @@ export class AuthService {
     const payload = { sub: userId, email };
 
     const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload, { expiresIn: '15m' }),
-      this.jwtService.signAsync(payload, { expiresIn: '7d' }),
+      this.jwtService.signAsync(payload, {
+        secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
+        expiresIn: '15m',
+      }),
+      this.jwtService.signAsync(payload, {
+        secret: this.configService.get<string>('JWT_REFRESH_SECRET'),
+        expiresIn: '7d',
+      }),
     ]);
 
     // Hash the refresh token before saving it to the database
     const hashedRefreshToken = await bcrypt.hash(
       refreshToken,
-      parseInt(this.configService.get<string>('JWT_REFRESH_SECRET')!),
+      parseInt(this.configService.get<string>('SALT')!),
     );
 
     await this.prisma.user.update({
