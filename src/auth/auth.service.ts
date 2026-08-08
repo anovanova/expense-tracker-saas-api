@@ -28,7 +28,7 @@ export class AuthService {
 
   // 1. Register a new user
   async register(body: any): Promise<User> {
-    const { email, password, role, name } = body;
+    const { email, password, name } = body;
 
     const existing = await this.prisma.user.findUnique({
       where: { email },
@@ -43,7 +43,7 @@ export class AuthService {
     );
 
     return this.prisma.user.create({
-      data: { email, password: passwordHash, role, name },
+      data: { email, password: passwordHash, role: 'user', name },
     });
   }
 
@@ -88,7 +88,7 @@ export class AuthService {
     return this.generateTokens(user.id, user.email);
   }
 
-  // Helper: Generate pairs and save the hashed refresh token to Supabase
+  // Helper: Generate pairs and save the hashed refresh token to Database
   private async generateTokens(userId: string, email: string) {
     const payload = { sub: userId, email };
 
