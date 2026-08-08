@@ -42,11 +42,13 @@ export class AuthService {
       parseInt(this.configService.get<string>('SALT')!),
     );
 
-    const tokens = this.generateTokens(user.id, user.email);
-
     const user = await this.prisma.user.create({
       data: { email, password: passwordHash, role: 'user', name },
     });
+
+    const tokens = this.generateTokens(user.id, user.email);
+
+    await this.saveToken(user.id, (await tokens).refresh_token);
 
     return tokens;
   }
