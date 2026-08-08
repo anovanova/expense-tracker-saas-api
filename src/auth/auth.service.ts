@@ -27,7 +27,7 @@ export class AuthService {
   }
 
   // 1. Register a new user
-  async register(body: any): Promise<User> {
+  async register(body: any) {
     const { email, password, name } = body;
 
     const existing = await this.prisma.user.findUnique({
@@ -42,9 +42,13 @@ export class AuthService {
       parseInt(this.configService.get<string>('SALT')!),
     );
 
-    return this.prisma.user.create({
+    const tokens = this.generateTokens(user.id, user.email);
+
+    const user = await this.prisma.user.create({
       data: { email, password: passwordHash, role: 'user', name },
     });
+
+    return tokens;
   }
 
   // 2. Validate user for Login
@@ -65,7 +69,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.generateTokens(user.id, user.email);
+    const tokens = this.generateTokens(user.id, user.email);
+
+    await this.saveToken(user.id, (await tokens).refresh_token);
+
+    return tokens;
   }
 
   // 3. Refresh the Access Token using a valid Refresh Token
@@ -85,7 +93,11 @@ export class AuthService {
       throw new UnauthorizedException('Invalid Refresh Token');
     }
 
-    return this.generateTokens(user.id, user.email);
+    const tokens = this.generateTokens(user.id, user.email);
+
+    await this.saveToken(user.id, (await tokens).refresh_token);
+
+    return tokens;
   }
 
   // Helper: Generate pairs and save the hashed refresh token to Database
@@ -103,20 +115,22 @@ export class AuthService {
       }),
     ]);
 
+    return {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    };
+  }
+
+  private async saveToken(userId: string, refreshToken: string) {
     // Hash the refresh token before saving it to the database
     const hashedRefreshToken = await bcrypt.hash(
       refreshToken,
       parseInt(this.configService.get<string>('SALT')!),
     );
 
-    await this.prisma.user.update({
+    return this.prisma.user.update({
       where: { id: userId },
       data: { refresh_token: hashedRefreshToken },
     });
-
-    return {
-      access_token: accessToken,
-      refresh_token: refreshToken,
-    };
   }
 }
