@@ -20,5 +20,6 @@ model User {
   refresh_token String?
   password      String
   name          String
+  avatar_url    String?
   role          String
 }
