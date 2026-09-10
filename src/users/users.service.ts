@@ -21,4 +21,19 @@ export class UsersService {
 
     return user;
   }
+
+  async update(id: any, body: any) {
+    const user = await this.prisma.user.update({
+      where: { id: id },
+      data: {
+        name: body.name,
+      },
+      omit: {
+        refresh_token: true,
+        password: true,
+      },
+    });
+
+    return user;
+  }
 }
