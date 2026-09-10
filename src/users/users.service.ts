@@ -8,6 +8,11 @@ export class UsersService {
   async user(id: any) {
     const user = await this.prisma.user.findUnique({
       where: { id: id },
+      select: {
+        id: true,
+        name: true,
+        avatar_url: true,
+      },
     });
 
     if (!user) {
