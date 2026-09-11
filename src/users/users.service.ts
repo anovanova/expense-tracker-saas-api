@@ -12,6 +12,7 @@ export class UsersService {
         id: true,
         name: true,
         avatar_url: true,
+        email: true,
       },
     });
 
