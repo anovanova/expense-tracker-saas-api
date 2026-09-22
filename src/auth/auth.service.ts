@@ -43,7 +43,13 @@ export class AuthService {
     );
 
     const user = await this.prisma.user.create({
-      data: { email, password: passwordHash, role: 'user', name },
+      data: {
+        email,
+        password: passwordHash,
+        role: 'user',
+        name,
+        settings: { create: { two_factor_auth: false, currency: 'PHP' } },
+      },
     });
 
     const tokens = this.generateTokens(user.id, user.email);
