@@ -23,6 +23,7 @@ model User {
   avatar_url    String?
   role          String
   settings      Settings?
+  accounts      Account[]
 }
 
 model Settings {
@@ -31,4 +32,23 @@ model Settings {
   two_factor_auth Boolean
   currency        String
   user            User    @relation(fields: [user_id], references: [id])
+}
+
+model Account {
+  id        String      @id @default(uuid())
+  user_id   String
+  name      String
+  type      AccountType
+  user      User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+enum AccountType {
+  CASH
+  BANK
+  E_WALLET
+  CREDIT_CARD
+  INVESTMENT
+  OTHER
 }
