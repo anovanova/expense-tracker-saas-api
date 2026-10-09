@@ -20,4 +20,10 @@ export class AccountsService {
       },
     });
   }
+
+  async findAll() {
+    return this.prisma.account.findMany({
+      select: { id: true, name: true, type: true },
+    });
+  }
 }
