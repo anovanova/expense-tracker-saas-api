@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateAccountsDto } from './dto/create-accounts.dto';
+import { EditRemoveAccountsDto } from './dto/edit-remove-accounts.dto';
 
 @Injectable()
 export class AccountsService {
@@ -19,6 +20,30 @@ export class AccountsService {
         },
       },
     });
+  }
+
+  async editRemoveAccounts(editRemoveAccountsDto: EditRemoveAccountsDto) {
+    const results = await this.prisma.$transaction(
+      editRemoveAccountsDto.accounts.map((operation) => {
+        const { id, action, ...data } = operation;
+
+        if (action === 'delete') {
+          return this.prisma.user.delete({
+            where: { id },
+          });
+        }
+
+        return this.prisma.user.update({
+          where: { id },
+          data,
+        });
+      }),
+    );
+
+    return {
+      message: 'Bulk operation completed successfully',
+      affected: results.length,
+    };
   }
 
   async findAll() {
