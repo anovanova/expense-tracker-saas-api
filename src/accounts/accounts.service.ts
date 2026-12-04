@@ -28,12 +28,12 @@ export class AccountsService {
         const { id, action, ...data } = operation;
 
         if (action === 'delete') {
-          return this.prisma.user.delete({
+          return this.prisma.account.delete({
             where: { id },
           });
         }
 
-        return this.prisma.user.update({
+        return this.prisma.account.update({
           where: { id },
           data,
         });
