@@ -15,8 +15,8 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(uuid())
-  email         String    @unique
+  id            String     @id @default(uuid())
+  email         String     @unique
   refresh_token String?
   password      String
   name          String
@@ -24,6 +24,7 @@ model User {
   role          String
   settings      Settings?
   accounts      Account[]
+  categories    Category[]
 }
 
 model Settings {
@@ -44,6 +45,16 @@ model Account {
   updatedAt DateTime    @updatedAt
 }
 
+model Category {
+  id        String       @id @default(uuid())
+  user_id   String
+  name      String
+  type      CategoryType
+  user      User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
 enum AccountType {
   CASH
   BANK
@@ -51,4 +62,9 @@ enum AccountType {
   CREDIT_CARD
   INVESTMENT
   OTHER
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
 }
