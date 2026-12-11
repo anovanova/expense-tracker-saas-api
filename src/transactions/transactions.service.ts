@@ -10,11 +10,9 @@ export class TransactionsService {
       select: {
         id: true,
         account_id: true,
-        description: true,
-        transaction_amount: true,
-        transaction_date: true,
+        amount: true,
         category_id: true,
-        created_at: true,
+        createdAt: true,
       },
     });
 
