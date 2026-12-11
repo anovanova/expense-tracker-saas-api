@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateTransactionsDto } from './dto/create-transactions.dto';
 
 @Injectable()
 export class TransactionsService {
@@ -9,13 +10,54 @@ export class TransactionsService {
     const transactions = await this.prisma.transaction.findMany({
       select: {
         id: true,
+        user_id: true,
         account_id: true,
-        amount: true,
         category_id: true,
+        amount: true,
         createdAt: true,
+        updatedAt: true,
       },
     });
 
     return transactions;
+  }
+
+  async findById(id: string) {
+    const transaction = await this.prisma.transaction.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        user_id: true,
+        account_id: true,
+        category_id: true,
+        amount: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException(`Transaction with id ${id} not found`);
+    }
+
+    return transaction;
+  }
+
+  async createTransactions(
+    createTransactionsDto: CreateTransactionsDto,
+    userId: string,
+  ) {
+    return this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        transactions: {
+          createMany: {
+            data: createTransactionsDto.transactions,
+          },
+        },
+      },
+    });
   }
 }
