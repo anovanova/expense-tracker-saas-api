@@ -19,6 +19,7 @@ export class TransactionsController {
     return this.transactionsService.findById(id);
   }
 
+  @UseGuards(JwtAccessGuard)
   @Post('create-many/:id')
   async createMany(
     @Param('id') id: string,
