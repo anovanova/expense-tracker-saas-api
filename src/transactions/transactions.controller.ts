@@ -1,6 +1,7 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, UseGuards, Body, Param } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { JwtAccessGuard } from 'src/auth/guards/jwt-access.guard';
+import { CreateTransactionsDto } from './dto/create-transactions.dto';
 
 @Controller('transactions')
 export class TransactionsController {
@@ -10,5 +11,19 @@ export class TransactionsController {
   @Get()
   findAll() {
     return this.transactionsService.findAll();
+  }
+
+  @UseGuards(JwtAccessGuard)
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.transactionsService.findById(id);
+  }
+
+  @Post('create-many/:id')
+  async createMany(
+    @Param('id') id: string,
+    @Body() transactionsDto: CreateTransactionsDto,
+  ) {
+    return this.transactionsService.create(transactionsDto, id);
   }
 }
