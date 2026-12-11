@@ -24,6 +24,6 @@ export class TransactionsController {
     @Param('id') id: string,
     @Body() transactionsDto: CreateTransactionsDto,
   ) {
-    return this.transactionsService.create(transactionsDto, id);
+    return this.transactionsService.createTransactions(transactionsDto, id);
   }
 }
