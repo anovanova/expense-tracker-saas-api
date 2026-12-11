@@ -11,9 +11,19 @@ export class TransactionsService {
       select: {
         id: true,
         user_id: true,
-        account_id: true,
-        category_id: true,
         amount: true,
+        category: {
+          select: {
+            name: true,
+            type: true,
+          },
+        },
+        account: {
+          select: {
+            name: true,
+            type: true,
+          },
+        },
         createdAt: true,
         updatedAt: true,
       },
