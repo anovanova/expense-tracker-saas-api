@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateTransactionsDto } from './dto/create-transactions.dto';
 
+import { EditRemoveTransactionsDto } from './dto/edit-remove-transactions.dto';
 @Injectable()
 export class TransactionsService {
   constructor(private prisma: PrismaService) {}
@@ -69,5 +70,31 @@ export class TransactionsService {
         },
       },
     });
+  }
+
+  async editRemoveTransactions(
+    editRemoveTransactionsDto: EditRemoveTransactionsDto,
+  ) {
+    const results = await this.prisma.$transaction(
+      editRemoveTransactionsDto.transactions.map((operation) => {
+        const { id, action, ...data } = operation;
+
+        if (action === 'delete') {
+          return this.prisma.transaction.delete({
+            where: { id },
+          });
+        }
+
+        return this.prisma.transaction.update({
+          where: { id },
+          data,
+        });
+      }),
+    );
+
+    return {
+      message: 'Bulk operation completed successfully',
+      affected: results.length,
+    };
   }
 }

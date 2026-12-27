@@ -2,6 +2,7 @@ import { Controller, Get, Post, UseGuards, Body, Param } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { JwtAccessGuard } from 'src/auth/guards/jwt-access.guard';
 import { CreateTransactionsDto } from './dto/create-transactions.dto';
+import { EditRemoveTransactionsDto } from './dto/edit-remove-transactions.dto';
 
 @Controller('transactions')
 export class TransactionsController {
@@ -26,5 +27,13 @@ export class TransactionsController {
     @Body() transactionsDto: CreateTransactionsDto,
   ) {
     return this.transactionsService.createTransactions(transactionsDto, id);
+  }
+
+  @UseGuards(JwtAccessGuard)
+  @Post('edit-remove-many')
+  editRemoveMany(@Body() editRemoveTransactionsDto: EditRemoveTransactionsDto) {
+    return this.transactionsService.editRemoveTransactions(
+      editRemoveTransactionsDto,
+    );
   }
 }
