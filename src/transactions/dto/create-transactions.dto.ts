@@ -3,6 +3,7 @@ import {
   IsString,
   IsDecimal,
   IsArray,
+  Matches,
   ValidateNested,
 } from 'class-validator';
 
@@ -15,6 +16,9 @@ export class TransactionDto {
 
   @IsDecimal()
   @IsNotEmpty()
+  @Matches(/^(?!0+(?:\.0+)?$)\d+(\.\d{1,2})?$/, {
+    message: 'amount must be a positive number with up to 2 decimal places',
+  })
   amount!: string;
 
   @IsString()
