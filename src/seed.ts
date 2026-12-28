@@ -19,6 +19,12 @@ async function bootstrap() {
       name: 'Super Admin',
       role: process.env.SUPER_ADMIN_ROLE,
     },
+    {
+      email: process.env.USER_EMAIL,
+      password: process.env.USER_PASSWORD,
+      name: 'User',
+      role: process.env.USER_ROLE,
+    },
   ];
 
   // 4. Iterate and insert data safely
