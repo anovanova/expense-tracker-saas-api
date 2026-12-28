@@ -41,8 +41,9 @@ export class JwtRefreshStrategy extends PassportStrategy(
 
     // 3. Return payload metadata + raw token so the controller can handle rotation
     return {
-      userId: payload.sub,
+      id: payload.sub,
       email: payload.email,
+      role: payload.role,
       refreshToken,
     };
   }
