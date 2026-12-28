@@ -19,8 +19,8 @@ export class JwtAccessStrategy extends PassportStrategy(
   }
 
   // Passport automatically decodes the JWT signature. If valid, it passes the payload here.
-  async validate(payload: any) {
+  validate(payload: any) {
     // This object is attached automatically to req.user (e.g., req.user.userId)
-    return { userId: payload.sub, email: payload.email };
+    return { id: payload.sub, email: payload.email, role: payload.role };
   }
 }
