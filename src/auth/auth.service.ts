@@ -46,13 +46,13 @@ export class AuthService {
       data: {
         email,
         password: passwordHash,
-        role: 'user',
+        role: 'USER',
         name,
         settings: { create: { two_factor_auth: false, currency: 'PHP' } },
       },
     });
 
-    const tokens = this.generateTokens(user.id, user.email);
+    const tokens = this.generateTokens(user.id, user.email, user.role);
 
     await this.saveToken(user.id, (await tokens).refresh_token);
 
@@ -77,7 +77,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const tokens = this.generateTokens(user.id, user.email);
+    const tokens = this.generateTokens(user.id, user.email, user.role);
 
     await this.saveToken(user.id, (await tokens).refresh_token);
 
@@ -101,7 +101,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid Refresh Token');
     }
 
-    const tokens = this.generateTokens(user.id, user.email);
+    const tokens = this.generateTokens(user.id, user.email, user.role);
 
     await this.saveToken(user.id, (await tokens).refresh_token);
 
@@ -109,8 +109,8 @@ export class AuthService {
   }
 
   // Helper: Generate pairs and save the hashed refresh token to Database
-  private async generateTokens(userId: string, email: string) {
-    const payload = { sub: userId, email };
+  private async generateTokens(userId: string, email: string, role: string) {
+    const payload = { sub: userId, email, role };
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
