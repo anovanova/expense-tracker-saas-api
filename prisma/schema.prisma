@@ -33,7 +33,7 @@ model Settings {
   user_id         String  @unique
   two_factor_auth Boolean
   currency        String
-  user            User    @relation(fields: [user_id], references: [id])
+  user            User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
 
 model Account {
