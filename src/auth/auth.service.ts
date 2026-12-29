@@ -101,11 +101,15 @@ export class AuthService {
       throw new UnauthorizedException('Invalid Refresh Token');
     }
 
-    const tokens = this.generateTokens(user.id, user.email, user.role);
+    const { access_token, refresh_token } = await this.generateTokens(
+      user.id,
+      user.email,
+      user.role,
+    );
 
-    await this.saveToken(user.id, (await tokens).refresh_token);
+    await this.saveToken(user.id, refresh_token);
 
-    return tokens;
+    return { access_token, refresh_token };
   }
 
   // Helper: Generate pairs and save the hashed refresh token to Database
